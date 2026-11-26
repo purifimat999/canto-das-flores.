@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Canto das Flores | Faça seu pedido</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f2f6f1; --surface:#ffffff; --ink:#1b2a22; --muted:#5b6b62;
+  --leaf:#2d6a4a; --rose:#c43f66; --blush:#f7dde4; --line:#d6e0d6;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#121b16; --surface:#1b2822; --ink:#eaf1ea; --muted:#9db0a4;
+  --leaf:#6fc496; --rose:#ef7a9a; --blush:#3a2530; --line:#2e4036;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121b16; --surface:#1b2822; --ink:#eaf1ea; --muted:#9db0a4;
+  --leaf:#6fc496; --rose:#ef7a9a; --blush:#3a2530; --line:#2e4036;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 Figtree,system-ui,sans-serif;padding-bottom:5rem}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.wrap{max-width:60rem;margin:0 auto;padding:0 1rem}
+
+.hero{padding:2.5rem 0 1.5rem}
+.hero h1{font-size:clamp(2.2rem,8vw,3.8rem);line-height:1.05;max-width:14ch}
+.hero p{color:var(--muted);max-width:42ch;margin:.75rem 0 0}
+.hero .petals{font-size:1.8rem;letter-spacing:.3rem;margin-bottom:.5rem}
+
+.tabs{display:flex;gap:.5rem;overflow-x:auto;padding:.5rem 0 1rem}
+.tab{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;white-space:nowrap}
+.tab[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+:root[data-theme="dark"] .tab[aria-pressed="true"]{color:#10231a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tab[aria-pressed="true"]{color:#10231a}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1rem}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:1rem;overflow:hidden;display:flex;flex-direction:column}
+.pic{font-size:4rem;text-align:center;padding:1.2rem 0;background:var(--blush)}
+.item .body{padding:1rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+.item h3{font-size:1.15rem}
+.item .desc{color:var(--muted);font-size:.9rem;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.5rem}
+.price{font-weight:700;font-size:1.1rem}
+.btn{border:0;border-radius:.6rem;padding:.6rem 1rem;background:var(--rose);color:#fff;font-weight:700;cursor:pointer}
+:root[data-theme="dark"] .btn{color:#2a0f18}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#2a0f18}}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.qty{display:flex;align-items:center;gap:.6rem}
+.qty button{width:2.2rem;height:2.2rem;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700}
+
+#pedido{margin-top:3rem;display:grid;gap:1.5rem;grid-template-columns:1fr}
+@media(min-width:48rem){#pedido{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1.25rem}
+.card h2{font-size:1.5rem;margin-bottom:.75rem}
+.line{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--line)}
+.line small{color:var(--muted);display:block}
+.empty{color:var(--muted)}
+.totals{margin-top:.75rem}
+.totals div{display:flex;justify-content:space-between;padding:.2rem 0}
+.totals .grand{font-weight:700;font-size:1.25rem;border-top:2px solid var(--ink);margin-top:.4rem;padding-top:.6rem}
+
+fieldset{border:0;padding:0;margin:0 0 1rem}
+legend{font-weight:700;margin-bottom:.4rem;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:.5rem}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts label{border:1.5px solid var(--line);border-radius:.7rem;padding:.55rem 1rem;cursor:pointer;background:var(--bg)}
+.opts input:checked+label{border-color:var(--rose);background:var(--blush);font-weight:700}
+.opts input:focus-visible+label{outline:3px solid var(--rose);outline-offset:2px}
+.field{display:block;margin-bottom:.9rem}
+.field span{display:block;font-weight:500;margin-bottom:.25rem}
+.field input,.field textarea{width:100%;padding:.6rem .75rem;border:1.5px solid var(--line);border-radius:.6rem;background:var(--bg)}
+.note{background:var(--blush);border-radius:.7rem;padding:.75rem 1rem;margin-bottom:1rem;font-size:.95rem}
+.err{color:var(--rose);font-weight:700;min-height:1.5rem;margin:.25rem 0}
+.hidden{display:none!important}
+.send{width:100%;padding:.9rem;font-size:1.05rem}
+
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--leaf);padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;z-index:5}
+.bar button{width:100%;max-width:58rem;display:flex;justify-content:space-between;background:transparent;border:0;color:#fff;font-weight:700;font-size:1.05rem;cursor:pointer}
+:root[data-theme="dark"] .bar button{color:#10231a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bar button{color:#10231a}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+dialog{border:0;border-radius:1rem;padding:1.25rem;background:var(--surface);color:var(--ink);width:calc(100% - 2rem);max-width:28rem;max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{font-size:1.4rem;margin-bottom:.25rem}
+dialog .desc{color:var(--muted);margin:0 0 1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="petals" aria-hidden="true">🌹🌷🌻</div>
+    <h1>Canto das Flores</h1>
+    <p>Escolha buquês, rosas e plantas, monte seu pedido e receba em casa ou retire na loja.</p>
+  </header>
+
+  <nav class="tabs" aria-label="Categorias" id="tabs"></nav>
+  <main>
+    <section class="grid" id="grid" aria-live="polite"></section>
+
+    <section id="pedido" aria-label="Seu pedido">
+      <div class="card">
+        <h2>Seu pedido</h2>
+        <div id="cart"></div>
+        <div class="totals" id="totals"></div>
+      </div>
+
+      <form class="card" id="form" novalidate>
+        <h2>Finalizar</h2>
+
+        <fieldset>
+          <legend>Como você quer receber?</legend>
+          <div class="opts">
+            <input type="radio" name="modo" id="m-entrega" value="entrega" checked><label for="m-entrega">Entrega</label>
+            <input type="radio" name="modo" id="m-retirada" value="retirada"><label for="m-retirada">Retirar na loja</label>
+          </div>
+        </fieldset>
+
+        <label class="field"><span>Seu nome</span><input id="nome" autocomplete="name"></label>
+        <label class="field"><span>Telefone / WhatsApp</span><input id="tel" type="tel" autocomplete="tel" inputmode="tel"></label>
+
+        <div id="boxEntrega">
+          <label class="field"><span>Endereço de entrega (rua, número, bairro)</span><input id="end" autocomplete="street-address"></label>
+        </div>
+        <div id="boxRetirada" class="note hidden">Retirada na loja: Av. Mal. Dutra, 874, Canto do Buriti - PI, 64890-000. Aviso quando o pedido estiver pronto.</div>
+
+        <label class="field"><span>Observações do pedido (opcional)</span><textarea id="obs" rows="2"></textarea></label>
+
+        <fieldset>
+          <legend>Pagamento</legend>
+          <div class="opts">
+            <input type="radio" name="pag" id="p-pix" value="Pix" checked><label for="p-pix">Pix</label>
+            <input type="radio" name="pag" id="p-cartao" value="Cartão"><label for="p-cartao">Cartão</label>
+            <input type="radio" name="pag" id="p-dinheiro" value="Dinheiro"><label for="p-dinheiro">Dinheiro</label>
+          </div>
+        </fieldset>
+
+        <div id="infoPix" class="note">
+          Chave Pix: <strong id="chave"></strong>
+          <button type="button" class="btn ghost" id="copiar" style="margin-left:.5rem;padding:.3rem .7rem">Copiar</button>
+          <div>Envie o comprovante pelo WhatsApp depois de enviar o pedido.</div>
+        </div>
+        <div id="infoCartao" class="note hidden">Crédito ou débito na maquininha, na entrega ou na retirada.</div>
+        <label id="infoDinheiro" class="field hidden"><span>Troco para quanto? (deixe em branco se não precisar)</span><input id="troco" inputmode="decimal" placeholder="Ex.: 100"></label>
+
+        <p class="err" id="err" role="alert"></p>
+        <button type="submit" class="btn send">Enviar pedido pelo WhatsApp</button>
+        <div id="envio" class="note hidden" style="margin-top:1rem">
+          <p style="margin:0 0 .6rem"><strong>Pedido pronto.</strong> Toque em “Abrir WhatsApp” e envie a mensagem para a loja.</p>
+          <a id="zap" class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener noreferrer" href="#">Abrir WhatsApp</a>
+          <button type="button" class="btn ghost" id="copiaMsg">Copiar pedido</button>
+          <p style="margin:.8rem 0 .4rem;font-size:.9rem">Se o WhatsApp não abrir, copie o texto abaixo e envie para +55 89 8118-0857.</p>
+          <textarea id="msgTxt" rows="7" readonly style="width:100%;padding:.6rem;border:1.5px solid var(--line);border-radius:.6rem;background:var(--bg)"></textarea>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg" aria-label="Opções do produto"><div id="dlgBody"></div></dialog>
+
+<div class="bar"><button type="button" id="irPedido"><span id="barQtd">Nenhum item</span><span id="barTotal">R$ 0,00</span></button></div>
+
+<script>
+// ===== CONFIGURE AQUI =====
+var WHATSAPP = "558981180857";            // DDI + DDD + número da loja
+var CHAVE_PIX = "50384922821";       // chave Pix da loja
+var TAXA_ENTREGA = 0;                       // valor da entrega em reais
+
+var PRODUTOS = [
+  {id:1,cat:"Buquês",opt:"buque",nome:"Buquê Primavera",desc:"Flores do campo variadas, embrulho em papel kraft.",preco:89.90,e:"💐"},
+  {id:2,cat:"Buquês",opt:"buque",nome:"Buquê de Girassóis",desc:"Seis girassóis com folhagem e laço.",preco:79.90,e:"🌻"},
+  {id:3,cat:"Buquês",opt:"buque",nome:"Buquê de Tulipas",desc:"Dez tulipas coloridas, ideal para presente.",preco:119.90,e:"🌷"},
+  {id:4,cat:"Buquês",opt:"buque",nome:"Mini Buquê Mix",desc:"Pequeno e delicado, para agradar sem exagero.",preco:49.90,e:"🌸"},
+  {id:5,cat:"Rosas",nome:"Rosa vermelha (unidade)",desc:"Haste longa, vendida por unidade.",preco:12.00,e:"🌹"},
+  {id:6,cat:"Rosas",opt:"buque",nome:"Buquê de 12 rosas vermelhas",desc:"Clássico, com papel de seda e laço.",preco:129.90,e:"🌹"},
+  {id:7,cat:"Rosas",opt:"buque",nome:"Buquê de 6 rosas rosa",desc:"Rosas cor-de-rosa com gipsofila.",preco:74.90,e:"🌺"},
+  {id:8,cat:"Rosas",opt:"buque",nome:"Caixa com 24 rosas",desc:"Presente de impacto, em caixa decorada.",preco:219.90,e:"🎁"},
+  {id:9,cat:"Plantas",nome:"Suculenta em vaso",desc:"Fácil de cuidar, vaso de cerâmica pequeno.",preco:24.90,e:"🌵"},
+  {id:10,cat:"Plantas",nome:"Orquídea Phalaenopsis",desc:"Planta florida em vaso, dura meses.",preco:119.90,e:"🪻"},
+  {id:11,cat:"Plantas",nome:"Samambaia",desc:"Folhagem exuberante para sala ou varanda.",preco:39.90,e:"🌿"},
+  {id:12,cat:"Plantas",nome:"Violeta",desc:"Pequena e florida, boa para mesinhas.",preco:29.90,e:"🪴"},
+  {id:13,cat:"Cestas de café",opt:"cesta",nome:"Cesta Café Simples",desc:"Pão, presunto e queijo, biscoitos e uma bebida.",preco:69.90,e:"🧺"},
+  {id:14,cat:"Cestas de café",opt:"cesta",nome:"Cesta Café Completa",desc:"Pão, presunto e queijo, biscoitos, chocolates e bebida.",preco:109.90,e:"🥐"},
+  {id:15,cat:"Cestas de café",opt:"cesta",nome:"Cesta Café com Flores",desc:"Tudo da completa, mais um mini buquê para decorar.",preco:159.90,e:"☕"},
+  {id:16,cat:"Dindim",opt:"dindim",nome:"Dindim",desc:"Gelado cremoso em 8 sabores. Entrega a partir de 3 unidades.",preco:4.00,e:"🍧"}
+];
+var CATS = ["Todos","Buquês","Rosas","Plantas","Cestas de café","Dindim"];
+var CHOCOLATES = [{n:"Sem chocolate",v:0},{n:"Barra de chocolate",v:9.9},{n:"Caixa de bombons",v:19.9},{n:"Caixa de trufas",v:29.9}];
+var BEBIDAS = [{n:"Suco de laranja",v:0},{n:"Café",v:0},{n:"Achocolatado",v:0}];
+var PAES = [{n:"Pão francês",v:0},{n:"Pão de queijo",v:0}];
+var SABORES = ["Pudim","Chocolate","Morango","Coco","Babalu","Ninho","Leite condensado","Maracujá"].map(function(n){return {n:n,v:0}});
+var MIN_DINDIM_ENTREGA = 3;
+// ==========================
+
+var lines = [], nextId = 1, cat = "Todos", pend = null;
+var $ = function(id){return document.getElementById(id)};
+function brl(v){return "R$ " + v.toFixed(2).replace(".",",")}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function modo(){return document.querySelector('input[name="modo"]:checked').value}
+function pag(){return document.querySelector('input[name="pag"]:checked').value}
+function preco(l){return l.p.preco + l.extra}
+
+function renderTabs(){
+  $("tabs").innerHTML = CATS.map(function(c){
+    return '<button type="button" class="tab" aria-pressed="'+(c===cat)+'" data-c="'+c+'">'+c+'</button>';
+  }).join("");
+}
+function renderGrid(){
+  $("grid").innerHTML = PRODUTOS.filter(function(p){return cat==="Todos"||p.cat===cat}).map(function(p){
+    return '<article class="item"><div class="pic" aria-hidden="true">'+p.e+'</div><div class="body">'+
+      '<h3>'+p.nome+'</h3><p class="desc">'+p.desc+'</p>'+
+      '<div class="row"><span class="price">'+brl(p.preco)+'</span>'+
+      '<button type="button" class="btn" data-add="'+p.id+'">'+(p.opt?"Escolher":"Adicionar")+'</button></div></div></article>';
+  }).join("");
+}
+function subtotal(){return lines.reduce(function(s,l){return s + l.qty*preco(l)},0)}
+function renderCart(){
+  var qtd = lines.reduce(function(s,l){return s+l.qty},0);
+  $("cart").innerHTML = lines.length ? lines.map(function(l){
+    return '<div class="line"><div>'+l.p.nome+
+      (l.det.length?'<small>'+l.det.join(", ")+'</small>':'')+
+      (l.msg?'<small>Cartão: “'+esc(l.msg)+'”</small>':'')+
+      '<small>'+brl(preco(l))+' cada</small></div>'+
+      '<div class="qty"><button type="button" data-menos="'+l.id+'" aria-label="Diminuir '+l.p.nome+'">−</button>'+
+      '<span>'+l.qty+'</span>'+
+      '<button type="button" data-mais="'+l.id+'" aria-label="Aumentar '+l.p.nome+'">+</button></div></div>';
+  }).join("") : '<p class="empty">Seu carrinho está vazio. Escolha um item acima para começar.</p>';
+  var sub = subtotal(), taxa = (modo()==="entrega" && sub>0) ? TAXA_ENTREGA : 0;
+  $("totals").innerHTML = '<div><span>Itens</span><span>'+brl(sub)+'</span></div>'+
+    '<div><span>Entrega</span><span>'+(modo()==="entrega"?(taxa>0?brl(taxa):"Grátis"):"Retirada na loja")+'</span></div>'+
+    '<div class="grand"><span>Total</span><span>'+brl(sub+taxa)+'</span></div>'+
+    ((modo()==="entrega" && dindimQtd()>0 && dindimQtd()<MIN_DINDIM_ENTREGA) ? '<p class="err">Entrega de dindim a partir de '+MIN_DINDIM_ENTREGA+' unidades. Adicione mais '+(MIN_DINDIM_ENTREGA-dindimQtd())+' ou escolha retirada na loja.</p>' : '');
+  $("barQtd").textContent = qtd ? qtd+(qtd===1?" item":" itens") : "Nenhum item";
+  $("barTotal").textContent = brl(sub+taxa);
+}
+function renderOpcoes(){
+  var ent = modo()==="entrega", p = pag();
+  $("boxEntrega").classList.toggle("hidden",!ent);
+  $("boxRetirada").classList.toggle("hidden",ent);
+  $("infoPix").classList.toggle("hidden",p!=="Pix");
+  $("infoCartao").classList.toggle("hidden",p!=="Cartão");
+  $("infoDinheiro").classList.toggle("hidden",p!=="Dinheiro");
+  renderCart();
+}
+
+function dindimQtd(){return lines.reduce(function(s,l){return s+(l.p.opt==="dindim"?l.qty:0)},0)}
+function addLine(p,extra,det,msg,qtd){
+  qtd = qtd||1;
+  var key = det.join("|")+"#"+msg, achou = null;
+  lines.forEach(function(l){if(l.p.id===p.id && l.key===key) achou = l});
+  if(achou) achou.qty += qtd;
+  else lines.push({id:nextId++,p:p,extra:extra,det:det,msg:msg,key:key,qty:qtd});
+  renderCart();
+}
+function grupo(nome,titulo,arr){
+  return '<fieldset><legend>'+titulo+'</legend><div class="opts">'+arr.map(function(o,i){
+    return '<input type="radio" name="'+nome+'" id="'+nome+i+'" value="'+i+'"'+(i===0?' checked':'')+'>'+
+      '<label for="'+nome+i+'">'+o.n+(o.v>0?' (+'+brl(o.v)+')':'')+'</label>';
+  }).join("")+'</div></fieldset>';
+}
+function escolhido(nome,arr){
+  var r = document.querySelector('#dlg input[name="'+nome+'"]:checked');
+  return arr[r ? +r.value : 0];
+}
+function abrir(p){
+  pend = p;
+  var h = '<h2>'+p.nome+'</h2><p class="desc">'+p.desc+'</p>';
+  if(p.opt==="buque") h += grupo("choc","Quer acompanhar com chocolate?",CHOCOLATES);
+  if(p.opt==="cesta") h += grupo("beb","Escolha a bebida",BEBIDAS) + grupo("pao","Escolha o pão",PAES);
+  if(p.opt==="dindim") h += grupo("sab","Escolha o sabor",SABORES);
+  h += '<label class="field"><span>Mensagem para quem vai receber (opcional)</span>'+
+    '<textarea id="dmsg" rows="3" maxlength="150" placeholder="Ex.: Parabéns! Você merece o melhor."></textarea></label>'+
+    '<div class="row"><button type="button" class="btn ghost" id="dcancel">Cancelar</button>'+
+    '<button type="button" class="btn" id="dok">Adicionar ao pedido</button></div>';
+  if(p.opt==="dindim") h = h.replace(/<label class="field"><span>Mensagem[\s\S]*?<\/label>/, '<label class="field"><span>Quantidade</span><input id="dqtd" type="number" min="1" max="50" value="1" inputmode="numeric"></label><p class="note">Entrega de dindim a partir de 3 unidades. Abaixo disso, só retirada na loja.</p>');
+  $("dlgBody").innerHTML = h;
+  $("dlg").showModal();
+}
+function confirmar(){
+  var p = pend, extra = 0, det = [];
+  if(p.opt==="buque"){var c = escolhido("choc",CHOCOLATES); extra = c.v; if(c.v>0) det.push(c.n)}
+  if(p.opt==="cesta"){det.push(escolhido("beb",BEBIDAS).n); det.push(escolhido("pao",PAES).n)}
+  var qtd = 1;
+  if(p.opt==="dindim"){det.push(escolhido("sab",SABORES).n); qtd = Math.max(1,Math.min(50,parseInt($("dqtd").value,10)||1))}
+  addLine(p,extra,det,$("dmsg")?$("dmsg").value.trim():"",qtd);
+  $("dlg").close();
+}
+
+document.addEventListener("click",function(e){
+  var t = e.target;
+  if(t.dataset.c){cat=t.dataset.c;renderTabs();renderGrid()}
+  if(t.dataset.add){
+    var p = PRODUTOS.filter(function(x){return x.id==t.dataset.add})[0];
+    if(p.opt) abrir(p); else addLine(p,0,[],"");
+  }
+  if(t.dataset.mais){lines.forEach(function(l){if(l.id==t.dataset.mais) l.qty++});renderCart()}
+  if(t.dataset.menos){
+    lines.forEach(function(l){if(l.id==t.dataset.menos) l.qty--});
+    lines = lines.filter(function(l){return l.qty>0});renderCart();
+  }
+  if(t.id==="dok") confirmar();
+  if(t.id==="dcancel") $("dlg").close();
+});
+document.querySelectorAll('input[name="modo"],input[name="pag"]').forEach(function(r){r.addEventListener("change",renderOpcoes)});
+$("irPedido").addEventListener("click",function(){$("pedido").scrollIntoView()});
+$("chave").textContent = CHAVE_PIX;
+$("copiar").addEventListener("click",function(){
+  var b=$("copiar");
+  try{navigator.clipboard.writeText(CHAVE_PIX).then(function(){b.textContent="Copiado"},function(){b.textContent="Copie manualmente"})}
+  catch(x){b.textContent="Copie manualmente"}
+});
+
+$("form").addEventListener("submit",function(e){
+  e.preventDefault();
+  var nome=$("nome").value.trim(), tel=$("tel").value.trim(), end=$("end").value.trim();
+  var erro="";
+  if(!lines.length) erro="Adicione pelo menos um item ao pedido.";
+  else if(!nome) erro="Informe seu nome.";
+  else if(!tel) erro="Informe um telefone para contato.";
+  else if(modo()==="entrega" && !end) erro="Informe o endereço de entrega.";
+  else if(modo()==="entrega" && dindimQtd()>0 && dindimQtd()<MIN_DINDIM_ENTREGA) erro="Entrega de dindim a partir de "+MIN_DINDIM_ENTREGA+" unidades. Adicione mais ou escolha retirada na loja.";
+  $("err").textContent = erro;
+  if(erro) return;
+
+  var sub=subtotal(), taxa=modo()==="entrega"?TAXA_ENTREGA:0;
+  var m = "*Novo pedido - Canto das Flores*\n\n";
+  lines.forEach(function(l){
+    m += l.qty+"x "+l.p.nome+" - "+brl(l.qty*preco(l))+"\n";
+    if(l.det.length) m += "   Opções: "+l.det.join(", ")+"\n";
+    if(l.msg) m += "   Mensagem do cartão: "+l.msg+"\n";
+  });
+  m += "\nItens: "+brl(sub);
+  m += "\n"+(modo()==="entrega"?"Entrega: "+(taxa>0?brl(taxa):"grátis"):"Retirada na loja");
+  m += "\n*Total: "+brl(sub+taxa)+"*\n";
+  m += "\nNome: "+nome+"\nTelefone: "+tel;
+  if(modo()==="entrega") m += "\nEndereço: "+end;
+  m += "\nPagamento: "+pag();
+  if(pag()==="Dinheiro" && $("troco").value.trim()) m += " (troco para R$ "+$("troco").value.trim()+")";
+  if($("obs").value.trim()) m += "\nObservações: "+$("obs").value.trim();
+  $("zap").href = "https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(m);
+  $("msgTxt").value = m;
+  $("envio").classList.remove("hidden");
+  $("copiaMsg").onclick = function(){
+    try{navigator.clipboard.writeText(m).then(function(){$("copiaMsg").textContent="Copiado"},function(){$("msgTxt").select();$("copiaMsg").textContent="Texto selecionado, copie"})}
+    catch(x){$("msgTxt").select();$("copiaMsg").textContent="Texto selecionado, copie"}
+  };
+  $("envio").scrollIntoView({block:"center"});
+});
+
+renderTabs();renderGrid();renderOpcoes();
+</script>
+</body>
+</html>
